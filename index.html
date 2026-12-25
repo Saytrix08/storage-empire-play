@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1b1a24">
+<title>Storage Empire</title>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1a24; touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+#canvas { display: block; outline: none; }
+#start { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: #1b1a24; color: #e9dfc7; font: 17px/1.4 system-ui, sans-serif; text-align: center; padding: 24px; }
+#tor { position: relative; width: 168px; height: 126px; background: #0f0e16; border: 6px solid #4a4a5a; overflow: hidden; }
+#tor i { position: absolute; inset: 0; background: repeating-linear-gradient(#cc8a2b 0 6px, #935a1e 6px 12px, #5a3417 12px 15px); }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0">Dieser Browser kann das Spiel nicht anzeigen.</canvas>
+<div id="start"><div id="tor"><i id="rollo"></i></div><div id="text">Storage Empire lädt …</div></div>
+<script>
+// iPad und iPhone: Ton auch bei stummgeschaltetem Klingelton
+if (navigator.audioSession) { try { navigator.audioSession.type = 'playback'; } catch (e) {} }
+</script>
+<script src="index.js"></script>
+<script>
+(function () {
+	var config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"spiel-48eb2b8625.pck","experimentalVK":false,"fileSizes":{"spiel-48eb2b8625.pck":537904,"index.wasm":37686550},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+	var text = document.getElementById('text'), rollo = document.getElementById('rollo');
+	function fail(message) { text.textContent = 'Das Spiel startet nicht: ' + message; }
+	var missing = Engine.getMissingFeatures({ threads: false });
+	if (missing.length) { fail(missing.join(', ')); return; }
+	new Engine(config).startGame({
+		onProgress: function (now, total) {
+			// Das Rolltor geht mit dem Laden auf
+			if (total > 0) { rollo.style.transform = 'translateY(-' + Math.round(100 * now / total) + '%)'; }
+		}
+	}).then(function () { document.getElementById('start').remove(); }, function (e) { fail(e && e.message ? e.message : e); });
+}());
+</script>
+</body>
+</html>
+
